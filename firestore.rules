@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lx_state/{docId} {
+      function isValidDocId(id) {
+        return id.matches('^(p|s)_.+$');
+      }
+
+      function isValidStateData(data) {
+        return data.keys().hasOnly(['c', 'm', 'b', 'updatedAt'])
+          && data.keys().size() > 0
+          && (!('c' in data) || data.c is bool)
+          && (!('m' in data) || (data.m is string && data.m.size() <= 1000))
+          && (!('b' in data) || (data.b is int && data.b >= 1 && data.b <= 15))
+          && (!('updatedAt' in data) || (data.updatedAt is int && data.updatedAt > 0));
+      }
+
+      allow read: if isValidDocId(docId);
+      allow create, update: if isValidDocId(docId)
+        && isValidStateData(request.resource.data);
+      allow delete: if isValidDocId(docId);
+    }
+  }
+}

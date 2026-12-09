@@ -1,0 +1,103 @@
+name: Update LX Busan-Ulsan Dashboard Data
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-dashboard-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update and verify dashboard data
+        env:
+          PUBLIC_DATA_API_KEY: ${{ secrets.PUBLIC_DATA_API_KEY }}
+          DASHBOARD_DATA_API_URL: ${{ vars.DASHBOARD_DATA_API_URL }}
+        run: |
+          echo "::group::Run verify script"
+          npm run verify
+          echo "::endgroup::"
+
+      - name: Commit, rebase-retry, and push changes
+        env:
+          TARGET_BRANCH: ${{ github.ref_name || 'main' }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "[INFO] No data changes detected. Skipping commit and push."
+            exit 0
+          fi
+
+          COMMIT_MSG="chore(data): update LX Busan-Ulsan dashboard data ($(date -u +'%Y-%m-%dT%H:%M:%SZ'))"
+          git commit -m "$COMMIT_MSG"
+          echo "[COMMIT] Created commit: $(git rev-parse --short HEAD) - $COMMIT_MSG"
+
+          MAX_RETRIES=5
+          ATTEMPT=1
+          PUSHED=0
+          FORCE_OVERWRITE=0
+
+          while [ "$ATTEMPT" -le "$MAX_RETRIES" ]; do
+            echo "[PUSH] Attempt $ATTEMPT/$MAX_RETRIES to origin/$TARGET_BRANCH (force_overwrite=$FORCE_OVERWRITE)"
+
+            if [ "$FORCE_OVERWRITE" -eq 1 ]; then
+              if git push --force-with-lease origin "HEAD:${TARGET_BRANCH}"; then
+                echo "[PUSH SUCCESS] Force-pushed local updated commit $(git rev-parse --short HEAD) to origin/${TARGET_BRANCH} on attempt $ATTEMPT."
+                PUSHED=1
+                break
+              fi
+            else
+              if git push origin "HEAD:${TARGET_BRANCH}"; then
+                echo "[PUSH SUCCESS] Pushed commit $(git rev-parse --short HEAD) to origin/${TARGET_BRANCH} on attempt $ATTEMPT."
+                PUSHED=1
+                break
+              fi
+            fi
+
+            echo "[REBASE RETRY] Push rejected on attempt $ATTEMPT. Fetching origin/${TARGET_BRANCH}..."
+            git fetch origin "${TARGET_BRANCH}"
+
+            if git pull --rebase origin "${TARGET_BRANCH}"; then
+              echo "[REBASE OK] Rebased cleanly onto origin/${TARGET_BRANCH}."
+            else
+              echo "[REBASE CONFLICT] Conflict detected. Aborting rebase and overwriting with local updated state."
+              git rebase --abort || true
+              git checkout -B "${TARGET_BRANCH}"
+              FORCE_OVERWRITE=1
+            fi
+
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
+          done
+
+          if [ "$PUSHED" -ne 1 ]; then
+            echo "[PUSH FAILED] Exhausted all $MAX_RETRIES attempts on origin/${TARGET_BRANCH}."
+            exit 1
+          fi
