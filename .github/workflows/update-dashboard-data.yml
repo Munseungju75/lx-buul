@@ -1,4 +1,4 @@
-name: Update LX Busan-Ulsan Dashboard Data
+﻿name: Update LX Busan-Ulsan Dashboard Data
 
 on:
   schedule:
@@ -29,7 +29,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Update and verify dashboard data
         env:
@@ -101,3 +101,4 @@ jobs:
             echo "[PUSH FAILED] Exhausted all $MAX_RETRIES attempts on origin/${TARGET_BRANCH}."
             exit 1
           fi
+
