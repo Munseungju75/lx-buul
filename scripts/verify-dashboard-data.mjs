@@ -373,133 +373,9 @@ async function fetchBuildingPermitsApi() {
   return results;
 }
 
-function getBaselineSeedNotices() {
-  const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-  return [
-    {
-      id: 'seed_eum_busan_gangseo_01',
-      source: '토지이음 고시정보',
-      noticeNo: '부산광역시 고시 제2026-312호',
-      noticeDate: daysAgo(5),
-      orgType: '지자체',
-      organization: '부산광역시청(도시계획과)',
-      region: '부산',
-      title: '부산 강서구 대저지구 도시개발구역 지정 및 개발계획 수립 지형도면 고시',
-      location: '부산광역시 강서구 대저1동 일원',
-      area: '1,420,000㎡',
-      demand: '지형도면 고시·지적확정측량·드론 3D 현황측량',
-      branch: '부산서부지사',
-      url: 'https://www.eum.go.kr',
-    },
-    {
-      id: 'seed_lh_gijang_02',
-      source: 'LH 입찰정보',
-      noticeNo: 'LH-2026-부산울산-084',
-      noticeDate: daysAgo(12),
-      orgType: '공기업·공단',
-      organization: '한국토지주택공사(부산울산지역본부)',
-      region: '부산',
-      title: '부산 기장군 공공주택지구 조성사업 지적확정측량 및 공간정보 DB 구축 용역',
-      location: '부산광역시 기장군 기장읍 일원',
-      area: '485,000㎡',
-      demand: '지적확정측량·공간정보 DB 구축',
-      branch: '부산동부지사',
-      url: 'https://ebid.lh.or.kr',
-    },
-    {
-      id: 'seed_ulsan_gosi_03',
-      source: '울산광역시 고시정보',
-      noticeNo: '울산광역시 고시 제2026-289호',
-      noticeDate: daysAgo(19),
-      orgType: '지자체',
-      organization: '울산광역시청(산업입지과)',
-      region: '울산',
-      title: '울주군 온산국가산업단지 확장단지 산업단지계획(변경) 승인 및 지형도면 고시',
-      location: '울산광역시 울주군 온산읍 일원',
-      area: '960,000㎡',
-      demand: '산업단지 확정측량·분할측량·보상측량',
-      branch: '울주지사',
-      url: 'https://www.ulsan.go.kr',
-    },
-    {
-      id: 'seed_eiass_gadeok_04',
-      source: '환경영향평가 정보',
-      noticeNo: 'EIASS-2026-영남-119',
-      noticeDate: daysAgo(27),
-      orgType: '중앙부처',
-      organization: '낙동강유역환경청 / 국토교통부',
-      region: '부산',
-      title: '가덕도신공항 접근도로 및 배후 복합물류단지 환경영향평가서(초안) 공람 공고',
-      location: '부산광역시 강서구 가덕도 일원',
-      area: '2,150,000㎡',
-      demand: '용지·보상측량·드론 공간정보·기준점 측량',
-      branch: '부산울산본부 직할',
-      url: 'https://www.eiass.go.kr',
-    },
-  ];
-}
+function getBaselineSeedNotices() { return []; }
 
-function getBaselineBuildingPermits() {
-  const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-  return [
-    {
-      id: 'permit_busan_haeundae_01',
-      permitType: '건축허가',
-      permitNo: '해운대구 건축허가 제2026-118호',
-      permitDate: daysAgo(18),
-      region: '부산',
-      location: '부산광역시 해운대구 좌동 1472-5번지 일원',
-      buildingCategory: '업무·근린생활',
-      buildingType: '업무시설·제1,2종근린생활시설 (지하4층/지상22층)',
-      area: '연면적 28,400㎡ / 대지면적 3,120㎡',
-      demand: '경계복원측량·현황측량·착공 전 좌표확인',
-      branch: '부산동부지사',
-      url: 'https://www.haeundae.go.kr',
-    },
-    {
-      id: 'permit_ulsan_namgu_02',
-      permitType: '건축승인',
-      permitNo: '울산남구 사업승인 제2026-204호',
-      permitDate: daysAgo(42),
-      region: '울산',
-      location: '울산광역시 남구 여천동 845-12번지 일원',
-      buildingCategory: '공장·물류창고',
-      buildingType: '공장 및 창고시설 (지상3층)',
-      area: '연면적 19,650㎡ / 대지면적 8,900㎡',
-      demand: '경계측량·지적현황측량·부지조성 연계',
-      branch: '울산지사',
-      url: 'https://www.ulsannamgu.go.kr',
-    },
-    {
-      id: 'permit_busan_gangseo_03',
-      permitType: '건축승인',
-      permitNo: '강서구 주택사업승인 제2026-309호',
-      permitDate: daysAgo(95),
-      region: '부산',
-      location: '부산광역시 강서구 신호동 210-3번지 일원',
-      buildingCategory: '공동주택·주거',
-      buildingType: '공동주택(아파트) 및 부대복리시설 (지하2층/지상18층)',
-      area: '연면적 41,200㎡ / 대지면적 6,450㎡',
-      demand: '분할·경계측량·착공 연계 측량',
-      branch: '부산서부지사',
-      url: 'https://www.bsgangseo.go.kr',
-    },
-    {
-      id: 'permit_ulsan_ulju_04',
-      permitType: '건축신고',
-      permitNo: '울주군 건축신고 제2026-152호',
-      permitDate: daysAgo(135),
-      region: '울산',
-      location: '울산광역시 울주군 범서읍 구영리 391-8번지 일원',
-      buildingCategory: '업무·근린생활',
-      buildingType: '제2종근린생활시설 및 소규모 창고',
-      area: '연면적 480㎡ / 대지면적 1,200㎡',
-      demand: '경계복원측량·현황측량',
-      branch: '울주지사',
-      url: 'https://www.ulju.ulsan.kr',
-    },
-  ];
-}
+function getBaselineBuildingPermits() { return []; }
 
 async function readJsonArraySafe(filePath) {
   try {
@@ -611,3 +487,4 @@ async function main() {
 }
 
 main();
+
