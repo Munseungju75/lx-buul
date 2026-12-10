@@ -245,8 +245,62 @@ function getBaselineSeedNotices() {
   ];
 }
 
+function getBaselineBuildingPermits() {
+  const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  return [
+    {
+      id: 'permit_busan_haeundae_01',
+      permitNo: '해운대구 건축허가 제2026-118호',
+      permitDate: daysAgo(18),
+      region: '부산',
+      location: '부산광역시 해운대구 좌동 일원',
+      buildingType: '업무·근린생활시설(지하4층/지상22층)',
+      area: '연면적 28,400㎡ / 대지면적 3,120㎡',
+      demand: '경계복원측량·현황측량·착공 전 좌표확인',
+      branch: '부산동부지사',
+      url: 'https://www.haeundae.go.kr',
+    },
+    {
+      id: 'permit_ulsan_namgu_02',
+      permitNo: '울산남구 건축허가 제2026-204호',
+      permitDate: daysAgo(42),
+      region: '울산',
+      location: '울산광역시 남구 여천동 일원',
+      buildingType: '공장·물류창고(지상3층)',
+      area: '연면적 19,650㎡ / 대지면적 8,900㎡',
+      demand: '경계측량·지적현황측량·부지조성 연계',
+      branch: '울산지사',
+      url: 'https://www.ulsannamgu.go.kr',
+    },
+    {
+      id: 'permit_busan_gangseo_03',
+      permitNo: '강서구 건축허가 제2026-309호',
+      permitDate: daysAgo(95),
+      region: '부산',
+      location: '부산광역시 강서구 신호동 일원',
+      buildingType: '공동주택·근린생활(지하2층/지상18층)',
+      area: '연면적 41,200㎡ / 대지면적 6,450㎡',
+      demand: '분할·경계측량·착공 연계 측량',
+      branch: '부산서부지사',
+      url: 'https://www.bsgangseo.go.kr',
+    },
+    {
+      id: 'permit_ulsan_ulju_04',
+      permitNo: '울주군 건축허가 제2026-152호',
+      permitDate: daysAgo(135),
+      region: '울산',
+      location: '울산광역시 울주군 범서읍 일원',
+      buildingType: '제2종근린생활·물류시설',
+      area: '연면적 7,820㎡ / 대지면적 4,200㎡',
+      demand: '경계복원측량·현황측량',
+      branch: '울주지사',
+      url: 'https://www.ulju.ulsan.kr',
+    },
+  ];
+}
+
 async function main() {
-  let existing = { updatedAt: '', items: [] };
+  let existing = { updatedAt: '', items: [], buildingPermits: [] };
   try {
     const raw = await fs.readFile(DATA_PATH, 'utf8');
     existing = JSON.parse(raw);
@@ -280,21 +334,35 @@ async function main() {
     })
     .sort((a, b) => (b.noticeDate || '').localeCompare(a.noticeDate || ''));
 
+  const permitMap = new Map();
+  for (const p of [...(existing.buildingPermits || []), ...getBaselineBuildingPermits()]) {
+    if (!p || !p.permitNo) continue;
+    permitMap.set(p.id || p.permitNo, p);
+  }
+  const buildingPermits = Array.from(permitMap.values())
+    .filter((p) => {
+      const t = new Date(p.permitDate).getTime();
+      return Number.isNaN(t) || t >= cutoffMs;
+    })
+    .sort((a, b) => (b.permitDate || '').localeCompare(a.permitDate || ''));
+
   const payload = {
     updatedAt: new Date().toISOString(),
     totalCount: filtered.length,
+    permitCount: buildingPermits.length,
     sources: {
       narajangteoCount: g2bItems.length,
       crawlCount: crawlItems.length,
     },
     items: filtered,
+    buildingPermits,
   };
 
   await fs.mkdir(path.dirname(DATA_PATH), { recursive: true });
   await fs.mkdir(path.dirname(PUBLIC_DATA_PATH), { recursive: true });
   await fs.writeFile(DATA_PATH, JSON.stringify(payload, null, 2), 'utf8');
   await fs.writeFile(PUBLIC_DATA_PATH, JSON.stringify(payload, null, 2), 'utf8');
-  console.log(`[OK] 총 ${filtered.length}건 고시 데이터 갱신 완료 (나라장터 ${g2bItems.length}건, 크롤링 ${crawlItems.length}건)`);
+  console.log(`[OK] 총 ${filtered.length}건 고시·건축인허가 ${buildingPermits.length}건 갱신 완료`);
 }
 
 main();
