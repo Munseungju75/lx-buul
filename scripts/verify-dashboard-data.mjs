@@ -3,23 +3,10 @@ import path from 'node:path';
 
 const DATA_PATH = path.resolve('data/dashboard-data.json');
 const PUBLIC_DATA_PATH = path.resolve('public/data/dashboard-data.json');
-const MANUAL_PERMITS_PATH = path.resolve('data/manual-permits.json');
 const RETENTION_DAYS = 180;
 
 const KEYWORDS = ['측량', '지적', '공간정보', '드론', '도시개발', '산업단지', '택지', '지구단위', '실시계획', '보상'];
 const REGIONS = ['부산', '울산'];
-
-// 부산(26)·울산(31) 주요 시군구 코드 (건축HUB API 조회용)
-const SIGUNGU_TARGETS = [
-  { region: '부산', sigunguCd: '26440', name: '강서구' },
-  { region: '부산', sigunguCd: '26710', name: '기장군' },
-  { region: '부산', sigunguCd: '26350', name: '해운대구' },
-  { region: '부산', sigunguCd: '26230', name: '부산진구' },
-  { region: '부산', sigunguCd: '26380', name: '사하구' },
-  { region: '울산', sigunguCd: '31710', name: '울주군' },
-  { region: '울산', sigunguCd: '31140', name: '남구' },
-  { region: '울산', sigunguCd: '31200', name: '북구' },
-];
 
 function detectRegion(text = '') {
   if (text.includes('울산')) return '울산';
@@ -43,24 +30,6 @@ function assignBranch(region, text = '') {
   if (/강서|사하|북구|사상/.test(text)) return '부산서부지사';
   if (/금정|동래|연제|부산진/.test(text)) return '부산중부지사';
   return '부산울산본부 직할';
-}
-
-function classifyBuildingCategory(purpose = '') {
-  if (/공동주택|아파트|연립|다세대|단독주택|주거|오피스텔/.test(purpose)) return '공동주택·주거';
-  if (/업무|근린생활|판매|숙박|의료|교육/.test(purpose)) return '업무·근린생활';
-  if (/공장|창고|물류|위험물|자원순환/.test(purpose)) return '공장·물류창고';
-  return '기타 건축물';
-}
-
-function estimatePermitDemand(purpose = '', totArea = 0) {
-  const areaNum = Number(totArea) || 0;
-  if (/공장|창고|물류/.test(purpose) || areaNum >= 10000) {
-    return '경계복원측량·지적현황측량·착공 전 좌표확인';
-  }
-  if (/공동주택|아파트/.test(purpose)) {
-    return '분할·경계측량·대지경계 확인';
-  }
-  return '경계복원측량·현황측량';
 }
 
 function estimateDemand(title = '') {
@@ -133,71 +102,11 @@ async function fetchNarajangteo() {
           area: row.presmptPrce ? `추정가격 ${Math.round(Number(row.presmptPrce) / 10000).toLocaleString()}만원` : '공고문 참조',
           demand: estimateDemand(title),
           branch: assignBranch(region, combined),
-          url: row.bidNtceDtlUrl || 'https://www.g2b.go.kr',
+          url: row.bidNtceDtlUrl || `https://www.g2b.go.kr`,
         });
       }
     } catch (err) {
       console.warn(`[WARN] 나라장터(${kw}) 조회 중 오류:`, err.message);
-    }
-  }
-  return results;
-}
-
-async function fetchBuildingPermitsApi() {
-  const apiKey = process.env.PUBLIC_DATA_API_KEY;
-  if (!apiKey) {
-    console.log('[INFO] PUBLIC_DATA_API_KEY 미설정: 건축HUB 인허가 API 호출 건너뜀');
-    return [];
-  }
-
-  const results = [];
-  const end = new Date();
-  const start = new Date(Date.now() - 180 * 86400000);
-  const fmtYmd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
-
-  for (const target of SIGUNGU_TARGETS) {
-    try {
-      const url = new URL('https://apis.data.go.kr/1613000/ArchPmsService_v2/getApBasisOulnInfo');
-      url.searchParams.set('serviceKey', apiKey);
-      url.searchParams.set('sigunguCd', target.sigunguCd);
-      url.searchParams.set('startDate', fmtYmd(start));
-      url.searchParams.set('endDate', fmtYmd(end));
-      url.searchParams.set('numOfRows', '30');
-      url.searchParams.set('pageNo', '1');
-      url.searchParams.set('_type', 'json');
-
-      const res = await fetch(url.toString(), { signal: AbortSignal.timeout(15000) });
-      if (!res.ok) continue;
-      const json = await res.json();
-      const rawItems = json?.response?.body?.items?.item;
-      const items = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
-
-      for (const row of items) {
-        const rawDate = String(row.archPmsDay || row.useAprDay || '').replace(/[^0-9]/g, '');
-        if (rawDate.length < 8) continue;
-        const permitDate = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
-        const location = row.platPlc || row.newPlatPlc || `${target.region} ${target.name}`;
-        const purpose = row.mainPurpsCdNm || row.etcPurps || '건축허가 시설';
-        const totArea = Number(row.totArea || 0);
-        const platArea = Number(row.platArea || 0);
-        const permitNo = row.mgmPmsrgstPk || `${target.name} 인허가-${rawDate}`;
-
-        results.push({
-          id: `arch_${permitNo}`,
-          permitNo: String(permitNo),
-          permitDate,
-          region: target.region,
-          location,
-          buildingCategory: classifyBuildingCategory(purpose),
-          buildingType: purpose,
-          area: `연면적 ${totArea.toLocaleString()}㎡ / 대지면적 ${platArea.toLocaleString()}㎡`,
-          demand: estimatePermitDemand(purpose, totArea),
-          branch: assignBranch(target.region, location),
-          url: 'https://www.eais.go.kr',
-        });
-      }
-    } catch (err) {
-      console.warn(`[WARN] 건축HUB(${target.region} ${target.name}) 조회 중 오류:`, err.message);
     }
   }
   return results;
@@ -403,18 +312,9 @@ async function main() {
     // 최초 실행 시 무시
   }
 
-  let manualPermits = [];
-  try {
-    const rawManual = await fs.readFile(MANUAL_PERMITS_PATH, 'utf8');
-    manualPermits = JSON.parse(rawManual);
-  } catch {
-    // 수동 병합 파일 없을 경우 무시
-  }
-
-  const [g2bItems, crawlItems, apiPermits] = await Promise.all([
+  const [g2bItems, crawlItems] = await Promise.all([
     fetchNarajangteo(),
     fetchTojiEumAndLocalNotices(),
-    fetchBuildingPermitsApi(),
   ]);
 
   const seedItems = getBaselineSeedNotices();
@@ -439,22 +339,11 @@ async function main() {
     .sort((a, b) => (b.noticeDate || '').localeCompare(a.noticeDate || ''));
 
   const permitMap = new Map();
-  for (const p of [...(existing.buildingPermits || []), ...getBaselineBuildingPermits(), ...manualPermits, ...apiPermits]) {
-    if (!p || !p.location) continue;
-    const region = p.region || detectRegion(p.location);
-    const key = p.id || `${p.permitDate}_${p.location}_${p.buildingType}`;
-    permitMap.set(key, {
-      id: key,
-      permitNo: p.permitNo || '인허가 번호 참조',
-      permitDate: p.permitDate,
-      region,
-      location: p.location,
-      buildingCategory: p.buildingCategory || classifyBuildingCategory(p.buildingType),
-      buildingType: p.buildingType || '건축허가 시설',
-      area: p.area || '대장 참조',
-      demand: p.demand || estimatePermitDemand(p.buildingType),
-      branch: p.branch || assignBranch(region, p.location),
-      url: p.url || 'https://www.eais.go.kr',
+  for (const p of [...(existing.buildingPermits || []), ...getBaselineBuildingPermits()]) {
+    if (!p || !p.permitNo) continue;
+    permitMap.set(p.id || p.permitNo, {
+      buildingCategory: '기타 건축물',
+      ...p,
     });
   }
   const buildingPermits = Array.from(permitMap.values())
@@ -471,7 +360,6 @@ async function main() {
     sources: {
       narajangteoCount: g2bItems.length,
       crawlCount: crawlItems.length,
-      buildingPermitApiCount: apiPermits.length,
     },
     items: filtered,
     buildingPermits,
@@ -481,7 +369,7 @@ async function main() {
   await fs.mkdir(path.dirname(PUBLIC_DATA_PATH), { recursive: true });
   await fs.writeFile(DATA_PATH, JSON.stringify(payload, null, 2), 'utf8');
   await fs.writeFile(PUBLIC_DATA_PATH, JSON.stringify(payload, null, 2), 'utf8');
-  console.log(`[OK] 고시 ${filtered.length}건 · 건축인허가 ${buildingPermits.length}건(API ${apiPermits.length}건) 갱신 완료`);
+  console.log(`[OK] 총 ${filtered.length}건 고시·건축인허가 ${buildingPermits.length}건 갱신 완료`);
 }
 
 main();

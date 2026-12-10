@@ -7,6 +7,7 @@ const STATUS_OPTIONS = ['미접촉', '담당자 접촉', '제안·협의중', '�
 const ORG_TYPES = ['전체', '중앙부처', '지자체', '공기업·공단', '기타 공공기관'];
 const REGIONS = ['전체', '부산', '울산', '부산·울산 광역'];
 const SOURCES = ['전체', '토지이음(고시공고)', '나라장터(API)', '지자체 고시공고', '중앙부처 고시'];
+const BUILDING_CATEGORIES = ['전체', '공동주택·주거', '업무·근린생활', '공장·물류창고', '기타 건축물'];
 
 function getPermitWindowInfo(permitDate) {
   const start = new Date(permitDate);
@@ -32,6 +33,7 @@ export default function App() {
   const [orgTypeFilter, setOrgTypeFilter] = useState('전체');
   const [sourceFilter, setSourceFilter] = useState('전체');
   const [gradeFilter, setGradeFilter] = useState('전체');
+  const [buildingCategoryFilter, setBuildingCategoryFilter] = useState('전체');
   const [onlyGoldenWindow, setOnlyGoldenWindow] = useState(true);
   const [searchText, setSearchText] = useState('');
   const [onlyHighPriority, setOnlyHighPriority] = useState(false);
@@ -144,16 +146,17 @@ export default function App() {
       })
       .filter((p) => {
         if (regionFilter !== '전체' && regionFilter !== '부산·울산 광역' && p.region !== regionFilter) return false;
+        if (buildingCategoryFilter !== '전체' && (p.buildingCategory || '기타 건축물') !== buildingCategoryFilter) return false;
         if (onlyGoldenWindow && !p.inGoldenWindow) return false;
         if (searchText.trim()) {
           const q = searchText.trim().toLowerCase();
-          const hay = `${p.permitNo} ${p.location} ${p.buildingType} ${p.area} ${p.demand} ${p.branch}`.toLowerCase();
+          const hay = `${p.permitDate} ${p.location} ${p.buildingType} ${p.buildingCategory || ''} ${p.permitNo} ${p.area} ${p.demand} ${p.branch}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       })
       .sort((a, b) => a.daysElapsed - b.daysElapsed);
-  }, [data.buildingPermits, regionFilter, onlyGoldenWindow, searchText, crmState]);
+  }, [data.buildingPermits, regionFilter, buildingCategoryFilter, onlyGoldenWindow, searchText, crmState]);
 
   const summary = useMemo(() => {
     const sCount = scoredItems.filter((i) => i.autoGrade === 'S').length;
@@ -173,14 +176,14 @@ export default function App() {
     const isPermitTab = activeTab === 'permits';
     const headers = isPermitTab
       ? [
-          '접수예상구간',
-          '허가일',
+          '인허가일',
           '경과일수',
+          '소재지',
+          '건축 종류',
+          '접수예상구간',
           '허가번호',
           '지역',
-          '위치',
-          '건축물용도·규모',
-          '면적정보',
+          '면적·규모',
           '예상측량수요',
           '담당지사',
           '영업진행상태',
@@ -206,13 +209,13 @@ export default function App() {
 
     const rows = isPermitTab
       ? permitItems.map((p) => [
-          p.phaseLabel,
           p.permitDate,
           `D+${p.daysElapsed}일`,
-          p.permitNo,
-          p.region,
           p.location,
           p.buildingType,
+          p.phaseLabel,
+          p.permitNo,
+          p.region,
           p.area,
           p.demand,
           p.branch,
@@ -406,7 +409,8 @@ export default function App() {
             </>
           ) : (
             <>
-              <h2 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700 }}>건축인허가 접수시기 필터</h2>
+              <h2 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700 }}>건축인허가 조건 필터</h2>
+
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', marginBottom: '12px', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
@@ -415,7 +419,17 @@ export default function App() {
                 />
                 허가 후 2주~6개월(14~180일) 접수대상만 보기
               </label>
-              <div style={{ padding: '10px', background: '#ecfdf5', borderRadius: '8px', fontSize: '12px', color: '#065f46', lineHeight: 1.5 }}>
+
+              <div style={filterGroup}>
+                <span style={filterLabel}>건축 종류 구분</span>
+                <select value={buildingCategoryFilter} onChange={(e) => setBuildingCategoryFilter(e.target.value)} style={selectStyle}>
+                  {BUILDING_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ padding: '10px', background: '#ecfdf5', borderRadius: '8px', fontSize: '12px', color: '#065f46', lineHeight: 1.5, marginTop: '10px' }}>
                 <strong>건축인허가 영업 타이밍 안내</strong>
                 <br />• 건축허가 직후 2주 이내에는 설계·착공 준비 단계로 실제 측량 의뢰가 늦을 수 있습니다.
                 <br />• <b>허가 후 2주~6개월 구간</b>에 경계·현황·착공 전 측량 접수가 집중됩니다.
@@ -424,12 +438,12 @@ export default function App() {
           )}
 
           <div style={{ ...filterGroup, marginTop: '12px' }}>
-            <span style={filterLabel}>키워드 검색</span>
+            <span style={filterLabel}>{activeTab === 'notices' ? '키워드 검색' : '소재지·건축 종류·허가번호 검색'}</span>
             <input
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder={activeTab === 'notices' ? '예: 강서구, 산업단지, 확정측량' : '예: 해운대, 공장, 경계복원'}
+              placeholder={activeTab === 'notices' ? '예: 강서구, 산업단지, 확정측량' : '예: 좌동, 공장, 공동주택'}
               style={inputStyle}
             />
           </div>
@@ -525,7 +539,7 @@ export default function App() {
                   건축인허가 접수대상 목록 (허가 후 2주~6개월 · {permitItems.length}건)
                 </h2>
                 <span style={{ fontSize: '12px', color: '#047857', fontWeight: 600 }}>
-                  경과일수 오름차순 정렬(접수 임박·집중 순)
+                  인허가일 · 소재지 · 건축 종류 중심 정리 (경과일 오름차순)
                 </span>
               </div>
 
@@ -534,14 +548,14 @@ export default function App() {
                   조건에 일치하는 건축인허가 건이 없습니다. 좌측 필터 체크를 해제해 전체 기간을 확인해 보세요.
                 </p>
               ) : (
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', minWidth: '1020px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', minWidth: '1050px' }}>
                   <thead>
                     <tr style={{ background: '#f8fafc', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1', textAlign: 'left' }}>
+                      <th style={thStyle}>인허가일</th>
+                      <th style={thStyle}>소재지</th>
+                      <th style={thStyle}>건축 종류</th>
                       <th style={thStyle}>접수예상구간</th>
-                      <th style={thStyle}>허가일(경과)</th>
-                      <th style={thStyle}>허가번호·지역</th>
-                      <th style={thStyle}>위치 및 건축물용도</th>
-                      <th style={thStyle}>면적·규모</th>
+                      <th style={thStyle}>규모·면적</th>
                       <th style={thStyle}>예상 측량수요</th>
                       <th style={thStyle}>담당지사</th>
                       <th style={thStyle}>영업상태 / 추진메모</th>
@@ -550,6 +564,23 @@ export default function App() {
                   <tbody>
                     {permitItems.map((p) => (
                       <tr key={p.id} style={{ borderBottom: '1px solid #e2e8f0', verticalAlign: 'top' }}>
+                        <td style={tdStyle}>
+                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{p.permitDate}</div>
+                          <div style={{ fontSize: '12px', color: '#047857', fontWeight: 700, marginTop: '2px' }}>경과 D+{p.daysElapsed}일</div>
+                          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{p.permitNo}</div>
+                        </td>
+                        <td style={{ ...tdStyle, maxWidth: '240px' }}>
+                          <span style={{ display: 'inline-block', padding: '1px 6px', borderRadius: '4px', background: '#f1f5f9', color: '#334155', fontSize: '11px', fontWeight: 600, marginBottom: '3px' }}>
+                            {p.region}
+                          </span>
+                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{p.location}</div>
+                        </td>
+                        <td style={{ ...tdStyle, maxWidth: '230px' }}>
+                          <span style={{ display: 'inline-block', padding: '2px 6px', borderRadius: '4px', background: '#ecfdf5', color: '#047857', fontSize: '11px', fontWeight: 600, marginBottom: '3px' }}>
+                            {p.buildingCategory || '기타 건축물'}
+                          </span>
+                          <div style={{ fontWeight: 600, color: '#1e293b' }}>{p.buildingType}</div>
+                        </td>
                         <td style={tdStyle}>
                           <span
                             style={{
@@ -564,18 +595,6 @@ export default function App() {
                           >
                             {p.phaseLabel}
                           </span>
-                        </td>
-                        <td style={tdStyle}>
-                          <div style={{ fontWeight: 600 }}>{p.permitDate}</div>
-                          <div style={{ fontSize: '12px', color: '#047857', fontWeight: 700 }}>D+{p.daysElapsed}일</div>
-                        </td>
-                        <td style={tdStyle}>
-                          <div style={{ fontWeight: 700 }}>{p.permitNo}</div>
-                          <div style={{ fontSize: '12px', color: '#64748b' }}>{p.region}</div>
-                        </td>
-                        <td style={tdStyle}>
-                          <div style={{ fontWeight: 600 }}>{p.location}</div>
-                          <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px' }}>{p.buildingType}</div>
                         </td>
                         <td style={tdStyle}>{p.area}</td>
                         <td style={{ ...tdStyle, color: '#0f766e', fontWeight: 600 }}>{p.demand}</td>

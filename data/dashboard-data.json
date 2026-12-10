@@ -1,11 +1,10 @@
 {
-  "updatedAt": "2026-12-10T07:09:16.829Z",
+  "updatedAt": "2026-12-10T07:18:25.034Z",
   "totalCount": 5,
   "permitCount": 4,
   "sources": {
     "narajangteoCount": 0,
-    "crawlCount": 2,
-    "buildingPermitApiCount": 0
+    "crawlCount": 2
   },
   "items": [
     {
@@ -111,12 +110,12 @@
   ],
   "buildingPermits": [
     {
+      "buildingCategory": "업무·근린생활",
       "id": "permit_busan_haeundae_01",
       "permitNo": "해운대구 건축허가 제2026-118호",
       "permitDate": "2026-11-22",
       "region": "부산",
       "location": "부산광역시 해운대구 좌동 1472-5번지 일원",
-      "buildingCategory": "업무·근린생활",
       "buildingType": "업무시설·제1,2종근린생활시설 (지하4층/지상22층)",
       "area": "연면적 28,400㎡ / 대지면적 3,120㎡",
       "demand": "경계복원측량·현황측량·착공 전 좌표확인",
@@ -124,12 +123,12 @@
       "url": "https://www.haeundae.go.kr"
     },
     {
+      "buildingCategory": "공장·물류창고",
       "id": "permit_ulsan_namgu_02",
       "permitNo": "울산남구 건축허가 제2026-204호",
       "permitDate": "2026-10-29",
       "region": "울산",
       "location": "울산광역시 남구 여천동 845-12번지 일원",
-      "buildingCategory": "공장·물류창고",
       "buildingType": "공장 및 창고시설 (지상3층)",
       "area": "연면적 19,650㎡ / 대지면적 8,900㎡",
       "demand": "경계측량·지적현황측량·부지조성 연계",
@@ -137,12 +136,12 @@
       "url": "https://www.ulsannamgu.go.kr"
     },
     {
+      "buildingCategory": "공동주택·주거",
       "id": "permit_busan_gangseo_03",
       "permitNo": "강서구 건축허가 제2026-309호",
       "permitDate": "2026-09-06",
       "region": "부산",
       "location": "부산광역시 강서구 신호동 210-3번지 일원",
-      "buildingCategory": "공동주택·주거",
       "buildingType": "공동주택(아파트) 및 부대복리시설 (지하2층/지상18층)",
       "area": "연면적 41,200㎡ / 대지면적 6,450㎡",
       "demand": "분할·경계측량·착공 연계 측량",
@@ -150,12 +149,12 @@
       "url": "https://www.bsgangseo.go.kr"
     },
     {
+      "buildingCategory": "업무·근린생활",
       "id": "permit_ulsan_ulju_04",
       "permitNo": "울주군 건축허가 제2026-152호",
       "permitDate": "2026-07-28",
       "region": "울산",
       "location": "울산광역시 울주군 범서읍 구영리 391-8번지 일원",
-      "buildingCategory": "업무·근린생활",
       "buildingType": "제2종근린생활시설 및 소규모 물류시설",
       "area": "연면적 7,820㎡ / 대지면적 4,200㎡",
       "demand": "경계복원측량·현황측량",
