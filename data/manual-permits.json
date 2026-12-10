@@ -1,30 +1,30 @@
 ﻿[
-  {
-    "id": "live_permit_busan_01",
-    "permitType": "건축허가",
-    "permitNo": "해운대구 건축허가 제2026-118호",
-    "permitDate": "2026-11-22",
-    "region": "부산",
-    "location": "부산광역시 해운대구 좌동 1472-5번지 일원",
-    "buildingCategory": "업무·근린생활",
-    "buildingType": "업무시설·제1,2종근린생활시설 (지하4층/지상22층)",
-    "area": "연면적 28,400㎡ / 대지면적 3,120㎡",
-    "demand": "경계복원측량·현황측량·착공 전 좌표확인",
-    "branch": "부산동부지사",
-    "url": "https://www.haeundae.go.kr"
-  },
-  {
-    "id": "live_permit_ulsan_02",
-    "permitType": "건축승인",
-    "permitNo": "울산남구 사업승인 제2026-204호",
-    "permitDate": "2026-10-29",
-    "region": "울산",
-    "location": "울산광역시 남구 여천동 845-12번지 일원",
-    "buildingCategory": "공장·물류창고",
-    "buildingType": "공장 및 창고시설 (지상3층)",
-    "area": "연면적 19,650㎡ / 대지면적 8,900㎡",
-    "demand": "경계측량·지적현황측량·부지조성 연계",
-    "branch": "울산지사",
-    "url": "https://www.ulsannamgu.go.kr"
-  }
+{
+"id": "live_permit_busan_01",
+"permitType": "건축허가",
+"permitNo": "해운대구 건축허가 제2026-118호",
+"permitDate": "2026-11-22",
+"region": "부산",
+"location": "부산광역시 해운대구 좌동 1472-5번지 일원",
+"buildingCategory": "업무·근린생활",
+"buildingType": "업무시설·제1,2종근린생활시설 (지하4층/지상22층)",
+"area": "연면적 28,400㎡ / 대지면적 3,120㎡",
+"demand": "경계복원측량·현황측량·착공 전 좌표확인",
+"branch": "부산동부지사",
+"url": "https://www.haeundae.go.kr"
+},
+{
+"id": "live_permit_ulsan_02",
+"permitType": "건축승인",
+"permitNo": "울산남구 사업승인 제2026-204호",
+"permitDate": "2026-10-29",
+"region": "울산",
+"location": "울산광역시 남구 여천동 845-12번지 일원",
+"buildingCategory": "공장·물류창고",
+"buildingType": "공장 및 창고시설 (지상3층)",
+"area": "연면적 19,650㎡ / 대지면적 8,900㎡",
+"demand": "경계측량·지적현황측량·부지조성 연계",
+"branch": "울산지사",
+"url": "https://www.ulsannamgu.go.kr"
+}
 ]
