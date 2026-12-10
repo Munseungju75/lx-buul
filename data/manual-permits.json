@@ -1,0 +1,16 @@
+﻿[
+  {
+    "id": "manual_permit_sample_01",
+    "permitType": "건축허가",
+    "permitNo": "강서구 건축허가 제2026-000호",
+    "permitDate": "2026-11-15",
+    "region": "부산",
+    "location": "부산광역시 강서구 명지동 일원",
+    "buildingCategory": "업무·근린생활",
+    "buildingType": "근린생활시설 및 업무시설",
+    "area": "연면적 5,400㎡ / 대지면적 1,800㎡",
+    "demand": "경계복원측량·현황측량",
+    "branch": "부산서부지사",
+    "url": "https://www.eais.go.kr"
+  }
+]

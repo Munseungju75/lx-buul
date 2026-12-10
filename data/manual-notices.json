@@ -1,0 +1,17 @@
+﻿[
+  {
+    "id": "manual_notice_sample_01",
+    "source": "토지이음 고시정보",
+    "noticeNo": "부산광역시 고시 제2026-000호",
+    "noticeDate": "2026-12-10",
+    "orgType": "지자체",
+    "organization": "부산광역시청",
+    "region": "부산",
+    "title": "(수동추가 예시) 토지이음·지자체 고시 사업명 입력란",
+    "location": "부산광역시 강서구 일원",
+    "area": "100,000㎡",
+    "demand": "지적확정측량·현황측량",
+    "branch": "부산서부지사",
+    "url": "https://www.eum.go.kr"
+  }
+]

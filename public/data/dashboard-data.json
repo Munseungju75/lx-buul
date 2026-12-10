@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-10T07:42:06.113Z",
+  "updatedAt": "2026-12-10T07:48:28.935Z",
   "retentionDays": 180,
   "totalCount": 9,
   "permitCount": 4,
   "sources": {
     "narajangteoCount": 0,
-    "crawlCount": 2,
+    "crawlCount": 0,
     "buildingPermitApiCount": 0
   },
   "items": [
