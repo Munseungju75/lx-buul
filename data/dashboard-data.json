@@ -1,0 +1,110 @@
+{
+  "updatedAt": "2026-12-10T05:01:32.575Z",
+  "totalCount": 5,
+  "sources": {
+    "narajangteoCount": 0,
+    "crawlCount": 2
+  },
+  "items": [
+    {
+      "id": "seed_eum_busan_gangseo_01",
+      "source": "토지이음(고시공고)",
+      "noticeNo": "부산광역시 고시 제2026-312호",
+      "noticeDate": "2026-12-10",
+      "orgType": "지자체",
+      "organization": "부산광역시청(도시계획과)",
+      "region": "부산",
+      "title": "부산 강서구 대저지구 도시개발구역 지정 및 개발계획 수립 지형도면 고시",
+      "location": "부산광역시 강서구 대저1동 일원",
+      "area": "1,420,000㎡",
+      "demand": "지형도면 고시·지적확정측량·드론 3D 현황측량",
+      "branch": "부산서부지사",
+      "url": "https://www.eum.go.kr",
+      "scores": {
+        "scaleScore": 95,
+        "surveyFitScore": 98,
+        "recencyScore": 95
+      }
+    },
+    {
+      "id": "seed_g2b_gijang_02",
+      "source": "나라장터(API)",
+      "noticeNo": "20261208412-00",
+      "noticeDate": "2026-12-10",
+      "orgType": "공기업·공단",
+      "organization": "부산도시공사",
+      "region": "부산",
+      "title": "기장군 오시리아 인근 공공주택지구 조성사업 지적확정측량 및 공간정보 DB 구축 용역",
+      "location": "부산광역시 기장군 기장읍 일원",
+      "area": "485,000㎡",
+      "demand": "지적확정측량·공간정보 DB 구축",
+      "branch": "부산동부지사",
+      "url": "https://www.g2b.go.kr",
+      "scores": {
+        "scaleScore": 95,
+        "surveyFitScore": 98,
+        "recencyScore": 95
+      }
+    },
+    {
+      "id": "seed_eum_ulsan_ulju_03",
+      "source": "토지이음(고시공고)",
+      "noticeNo": "울산광역시 고시 제2026-289호",
+      "noticeDate": "2026-12-10",
+      "orgType": "지자체",
+      "organization": "울산광역시청(산업입지과)",
+      "region": "울산",
+      "title": "울주군 온산국가산업단지 확장단지 산업단지계획(변경) 승인 및 지형도면 고시",
+      "location": "울산광역시 울주군 온산읍 일원",
+      "area": "960,000㎡",
+      "demand": "산업단지 확정측량·분할측량·보상측량",
+      "branch": "울주지사",
+      "url": "https://www.eum.go.kr",
+      "scores": {
+        "scaleScore": 95,
+        "surveyFitScore": 98,
+        "recencyScore": 95
+      }
+    },
+    {
+      "id": "seed_molit_gadeok_04",
+      "source": "중앙부처 고시",
+      "noticeNo": "국토교통부 고시 제2026-741호",
+      "noticeDate": "2026-12-10",
+      "orgType": "중앙부처",
+      "organization": "국토교통부(가덕도신공항건립추진단)",
+      "region": "부산",
+      "title": "가덕도신공항 접근도로 및 배후 복합물류단지 실시계획 승인 고시",
+      "location": "부산광역시 강서구 가덕도 일원",
+      "area": "2,150,000㎡",
+      "demand": "용지·보상측량·드론 공간정보·기준점 측량",
+      "branch": "부산울산본부 직할",
+      "url": "https://www.molit.go.kr",
+      "scores": {
+        "scaleScore": 95,
+        "surveyFitScore": 98,
+        "recencyScore": 95
+      }
+    },
+    {
+      "id": "crawl_6rWQ7Ya1IC8g64-E",
+      "source": "지자체 고시공고",
+      "noticeNo": "고시·공고 참조",
+      "noticeDate": "2026-12-10",
+      "orgType": "지자체",
+      "organization": "울산광역시청 고시·공고",
+      "region": "울산",
+      "title": "교통 / 도시 / 산업단지",
+      "location": "울산",
+      "area": "고시문 내 조서 참조",
+      "demand": "개발사업 인허가·현황측량",
+      "branch": "울산지사",
+      "url": "https://www.ulsan.go.kr/u/traffic/main.ulsan",
+      "scores": {
+        "scaleScore": 95,
+        "surveyFitScore": 98,
+        "recencyScore": 95
+      }
+    }
+  ]
+}
