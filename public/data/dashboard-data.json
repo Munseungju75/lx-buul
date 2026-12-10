@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
-  "updatedAt": "2026-12-10T14:22:35.027Z",
-=======
-  "updatedAt": "2026-12-10T14:27:25.712Z",
->>>>>>> 72b0ace (feat: populate dashboard with manual and collected data)
+  "updatedAt": "2026-12-10T14:40:00.272Z",
   "retentionDays": 180,
   "totalCount": 0,
   "permitCount": 0,
