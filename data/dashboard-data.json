@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T13:28:36.511Z",
+  "updatedAt": "2026-12-10T14:01:30.559Z",
   "retentionDays": 180,
   "totalCount": 9,
   "permitCount": 4,
@@ -243,7 +243,7 @@
       "region": "울산",
       "location": "울산광역시 울주군 범서읍 구영리 391-8번지 일원",
       "buildingCategory": "업무·근린생활",
-      "buildingType": "제2종근린생활시설 및 소규모 물류시설",
+      "buildingType": "제2종근린생활시설 및 소규모 창고",
       "area": "연면적 480㎡ / 대지면적 1,200㎡",
       "demand": "경계복원측량·현황측량",
       "branch": "울주지사",

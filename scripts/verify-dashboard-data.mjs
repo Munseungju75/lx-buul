@@ -7,7 +7,6 @@ const MANUAL_NOTICES_PATH = path.resolve('data/manual-notices.json');
 const MANUAL_PERMITS_PATH = path.resolve('data/manual-permits.json');
 const RETENTION_DAYS = 180;
 
-const KEYWORDS = ['측량', '지적', '공간정보', '드론', '도시개발', '산업단지', '택지', '지구단위', '실시계획', '보상', '환경영향평가'];
 const REGIONS = ['부산', '울산'];
 
 const SIGUNGU_TARGETS = [
@@ -100,30 +99,57 @@ function extractItemsArray(json) {
   return Array.isArray(raw) ? raw : raw ? [raw] : [];
 }
 
-async function callDataGoApi(baseUrl, params) {
-  const apiKey = process.env.PUBLIC_DATA_API_KEY;
-  if (!apiKey) return [];
-  const url = new URL(baseUrl);
-  // Decoding/Encoding 키 모두 대응
-  const decodedKey = apiKey.includes('%') ? decodeURIComponent(apiKey) : apiKey;
-  url.searchParams.set('serviceKey', decodedKey);
+function parseXmlItems(xmlText) {
+  const blocks = xmlText.match(/<item>([\s\S]*?)<\/item>/gi) || [];
+  return blocks.map((block) => {
+    const obj = {};
+    const tagRegex = /<([a-zA-Z0-9_]+)>([\s\S]*?)<\/\1>/g;
+    let m;
+    while ((m = tagRegex.exec(block)) !== null) {
+      obj[m[1]] = m[2].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
+    }
+    return obj;
+  });
+}
+
+function buildApiUrl(baseUrl, params = {}) {
+  const apiKey = (process.env.PUBLIC_DATA_API_KEY || '').trim();
+  const encodedKey = apiKey.includes('%') ? apiKey : encodeURIComponent(apiKey);
+  const qs = [`serviceKey=${encodedKey}`];
   for (const [k, v] of Object.entries(params)) {
-    url.searchParams.set(k, String(v));
+    if (v !== undefined && v !== null && String(v) !== '') {
+      qs.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+    }
   }
-  const res = await fetch(url.toString(), { signal: AbortSignal.timeout(15000) });
+  return `${baseUrl}?${qs.join('&')}`;
+}
+
+async function callDataGoApi(baseUrl, params) {
+  if (!process.env.PUBLIC_DATA_API_KEY) return [];
+  const fullUrl = buildApiUrl(baseUrl, params);
+  const res = await fetch(fullUrl, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
   const text = await res.text();
+  const trimmed = text.trim();
+  if (trimmed.startsWith('<')) {
+    return parseXmlItems(trimmed);
+  }
   try {
-    const json = JSON.parse(text);
+    const json = JSON.parse(trimmed);
+    const headerCode = json?.response?.header?.resultCode;
+    if (headerCode && headerCode !== '00' && headerCode !== '0') {
+      throw new Error(`API ${headerCode}: ${json?.response?.header?.resultMsg || ''}`);
+    }
     return extractItemsArray(json);
-  } catch {
+  } catch (err) {
+    if (err.message.startsWith('API ')) throw err;
     return [];
   }
 }
 
-// 1. 조달청 나라장터 입찰공고정보서비스 (용역/공사/기타 조회 02)
+// 1. 조달청_나라장터 입찰공고정보서비스 (End Point: https://apis.data.go.kr/1230000/ad/BidPublicInfoService02)
 async function fetchNarajangteo() {
   if (!process.env.PUBLIC_DATA_API_KEY) {
     console.log('[INFO] PUBLIC_DATA_API_KEY 미설정: 나라장터 API 건너뜀');
@@ -131,69 +157,64 @@ async function fetchNarajangteo() {
   }
   const results = [];
   const end = new Date();
-  const start = new Date(Date.now() - RETENTION_DAYS * 86400000);
+  const start = new Date(Date.now() - 14 * 86400000);
   const fmt = (d) => d.toISOString().slice(0, 10).replace(/-/g, '') + '0000';
 
   const ops = [
-    'https://apis.data.go.kr/1230000/BidPublicInfoService04/getBidPblancListInfoServcPPSSrch02',
-    'https://apis.data.go.kr/1230000/BidPublicInfoService04/getBidPblancListInfoCnstwkPPSSrch02',
-    'https://apis.data.go.kr/1230000/BidPublicInfoService04/getBidPblancListInfoEtcPPSSrch02',
+    'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/getBidPblancListInfoServcPPSSrch02',
+    'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/getBidPblancListInfoCnstwkPPSSrch02',
+    'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/getBidPblancListInfoEtcPPSSrch02',
   ];
 
   for (const opUrl of ops) {
-    for (const kw of ['측량', '지적', '공간정보', '도시개발']) {
-      try {
-        const items = await callDataGoApi(opUrl, {
-          numOfRows: 50,
-          pageNo: 1,
-          inqryDiv: 1,
-          inqryBgnDt: fmt(start),
-          inqryEndDt: fmt(end),
-          bidNtceNm: kw,
-          type: 'json',
-        });
-        for (const row of items) {
-          const title = row.bidNtceNm || '';
-          const org = row.dminsttNm || row.ntceInsttNm || '';
-          const combined = `${title} ${org}`;
-          if (!REGIONS.some((r) => combined.includes(r))) continue;
+    try {
+      const items = await callDataGoApi(opUrl, {
+        numOfRows: 50,
+        pageNo: 1,
+        inqryDiv: 1,
+        inqryBgnDt: fmt(start),
+        inqryEndDt: fmt(end),
+        type: 'json',
+      });
+      for (const row of items) {
+        const title = row.bidNtceNm || '';
+        const org = row.dminsttNm || row.ntceInsttNm || '';
+        const combined = `${title} ${org}`;
+        if (!title || !REGIONS.some((r) => combined.includes(r))) continue;
 
-          const region = detectRegion(combined);
-          const noticeDate = normalizeDate(row.bidNtceDt);
-          const isLH = /한국토지주택공사|LH/i.test(org);
-          results.push({
-            id: `g2b_${row.bidNtceNo}_${row.bidNtceOrd || '00'}`,
-            source: isLH ? 'LH 입찰정보' : '나라장터 입찰정보',
-            noticeNo: row.bidNtceNo || '',
-            noticeDate,
-            orgType: detectOrgType(org),
-            organization: org,
-            region,
-            title,
-            location: org,
-            area: row.presmptPrce ? `추정가격 ${Math.round(Number(row.presmptPrce) / 10000).toLocaleString()}만원` : '공고문 참조',
-            demand: estimateDemand(title),
-            branch: assignBranch(region, combined),
-            url: row.bidNtceDtlUrl || 'https://www.g2b.go.kr',
-          });
-        }
-      } catch (err) {
-        console.warn(`[WARN] 나라장터(${kw}) 조회 오류:`, err.message);
+        const region = detectRegion(combined);
+        const isLH = /한국토지주택공사|LH/i.test(org);
+        results.push({
+          id: `g2b_${row.bidNtceNo || Buffer.from(title).toString('base64url').slice(0, 12)}_${row.bidNtceOrd || '00'}`,
+          source: isLH ? 'LH 입찰정보' : '나라장터 입찰정보',
+          noticeNo: row.bidNtceNo || '나라장터 공고',
+          noticeDate: normalizeDate(row.bidNtceDt || row.rgstDt),
+          orgType: detectOrgType(org),
+          organization: org || '조달청 나라장터',
+          region,
+          title,
+          location: org || region,
+          area: row.presmptPrce ? `추정가격 ${Math.round(Number(row.presmptPrce) / 10000).toLocaleString()}만원` : '공고문 참조',
+          demand: estimateDemand(title),
+          branch: assignBranch(region, combined),
+          url: row.bidNtceDtlUrl || 'https://www.g2b.go.kr',
+        });
       }
+    } catch (err) {
+      console.warn(`[WARN] 나라장터 조회 오류:`, err.message);
     }
   }
   return results;
 }
 
-// 2. 한국토지주택공사(LH) 입찰공고정보_GW (/getOpenBidInfo)
+// 2. 한국토지주택공사 입찰공고정보_GW (End Point: https://apis.data.go.kr/B552555/OpenBidInfoList)
 async function fetchLhOpenBid() {
   if (!process.env.PUBLIC_DATA_API_KEY) return [];
   const results = [];
   try {
-    const items = await callDataGoApi('https://apis.data.go.kr/B552555/lhBidInfo/getOpenBidInfo', {
+    const items = await callDataGoApi('https://apis.data.go.kr/B552555/OpenBidInfoList/getOpenBidInfo', {
       numOfRows: 100,
       pageNo: 1,
-      type: 'json',
     });
     for (const row of items) {
       const title = row.bidNm || row.bidNtceNm || row.tndrNm || '';
@@ -224,12 +245,12 @@ async function fetchLhOpenBid() {
   return results;
 }
 
-// 3. 부산광역시_새울고시정보 (/getSaeolAncmntInfo)
+// 3. 부산광역시_새올고시정보 (End Point: https://apis.data.go.kr/6260000/SaeolAncmntInfoService)
 async function fetchBusanSaeolGosi() {
   if (!process.env.PUBLIC_DATA_API_KEY) return [];
   const results = [];
   try {
-    const items = await callDataGoApi('https://apis.data.go.kr/6260000/BusanSaeolAncmntService/getSaeolAncmntInfo', {
+    const items = await callDataGoApi('https://apis.data.go.kr/6260000/SaeolAncmntInfoService/getSaeolAncmntInfo', {
       numOfRows: 100,
       pageNo: 1,
       resultType: 'json',
@@ -238,12 +259,11 @@ async function fetchBusanSaeolGosi() {
       const title = row.ancmntSj || row.sj || row.title || '';
       if (!title) continue;
       const dept = row.deptNm || row.insttNm || '부산광역시';
-      const noticeDate = normalizeDate(row.ancmntDe || row.pblancDe || row.rgsde);
       results.push({
         id: `busan_saeol_${row.ancmntNo || Buffer.from(title).toString('base64url').slice(0, 16)}`,
         source: '부산광역시 고시정보',
         noticeNo: row.ancmntNo || '부산시 고시·공고',
-        noticeDate,
+        noticeDate: normalizeDate(row.ancmntDe || row.pblancDe || row.rgsde),
         orgType: '지자체',
         organization: dept,
         region: '부산',
@@ -256,17 +276,17 @@ async function fetchBusanSaeolGosi() {
       });
     }
   } catch (err) {
-    console.warn('[WARN] 부산광역시_새울고시정보 오류:', err.message);
+    console.warn('[WARN] 부산광역시_새올고시정보 오류:', err.message);
   }
   return results;
 }
 
-// 4. 국토교통부_(도시계획)개발행위허가정보서비스 (/selectPrmisnPrjct)
+// 4. 국토교통부_(도시계획)개발행위허가정보서비스 (End Point: https://apis.data.go.kr/1613000/ipss/prmisn)
 async function fetchDevPermitInfo() {
   if (!process.env.PUBLIC_DATA_API_KEY) return [];
   const results = [];
   try {
-    const items = await callDataGoApi('https://apis.data.go.kr/1613000/DevActPrmisnInfoService/selectPrmisnPrjct', {
+    const items = await callDataGoApi('https://apis.data.go.kr/1613000/ipss/prmisn/selectPrmisnPrjct', {
       numOfRows: 100,
       pageNo: 1,
       type: 'json',
@@ -301,7 +321,7 @@ async function fetchDevPermitInfo() {
   return results;
 }
 
-// 5. 국토교통부_건축HUB_건축인허가정보 서비스 (/getApBasisOulnInfo)
+// 5. 국토교통부_건축HUB_건축인허가정보 서비스 (End Point: https://apis.data.go.kr/1613000/ArchPmsHubService)
 async function fetchBuildingPermitsApi() {
   if (!process.env.PUBLIC_DATA_API_KEY) {
     console.log('[INFO] PUBLIC_DATA_API_KEY 미설정: 건축HUB API 건너뜀');
@@ -309,25 +329,20 @@ async function fetchBuildingPermitsApi() {
   }
 
   const results = [];
-  const end = new Date();
-  const start = new Date(Date.now() - RETENTION_DAYS * 86400000);
-  const fmtYmd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
-
   for (const target of SIGUNGU_TARGETS) {
     try {
-      const items = await callDataGoApi('https://apis.data.go.kr/1613000/ArchPmsService_v2/getApBasisOulnInfo', {
+      const items = await callDataGoApi('https://apis.data.go.kr/1613000/ArchPmsHubService/getApBasisOulnInfo', {
         sigunguCd: target.sigunguCd,
-        startDate: fmtYmd(start),
-        endDate: fmtYmd(end),
-        numOfRows: 50,
+        numOfRows: 30,
         pageNo: 1,
         _type: 'json',
       });
 
       for (const row of items) {
         const rawDate = String(row.archPmsDay || row.useAprDay || '').replace(/[^0-9]/g, '');
-        if (rawDate.length < 8) continue;
-        const permitDate = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
+        const permitDate = rawDate.length >= 8
+          ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+          : new Date().toISOString().slice(0, 10);
         const location = row.platPlc || row.newPlatPlc || `${target.region} ${target.name}`;
         const purpose = row.mainPurpsCdNm || row.etcPurps || '건축허가 시설';
         const totArea = Number(row.totArea || 0);
@@ -477,7 +492,7 @@ function getBaselineBuildingPermits() {
       region: '울산',
       location: '울산광역시 울주군 범서읍 구영리 391-8번지 일원',
       buildingCategory: '업무·근린생활',
-      buildingType: '제2종근린생활시설 및 소규모 물류시설',
+      buildingType: '제2종근린생활시설 및 소규모 창고',
       area: '연면적 480㎡ / 대지면적 1,200㎡',
       demand: '경계복원측량·현황측량',
       branch: '울주지사',
