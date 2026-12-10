@@ -1,17 +1,15 @@
 {
-  "region": "부산울산",
-  "verifiedAt": "2026-12-08T08:18:21.250Z",
-  "itemCount": 2,
-  "items": [
-    {
-      "id": "p_101",
-      "title": "부산 해운대구 지적재조사·공간정보 점검",
-      "status": "진행중"
-    },
-    {
-      "id": "s_201",
-      "title": "울산 남구 측량 기준점 현황 확인",
-      "status": "완료"
-    }
-  ]
+  "updatedAt": "2026-12-10T14:04:50.723Z",
+  "retentionDays": 180,
+  "totalCount": 0,
+  "permitCount": 0,
+  "sources": {
+    "narajangteoCount": 0,
+    "lhCount": 0,
+    "busanSaeolCount": 0,
+    "devPermitCount": 0,
+    "buildingPermitApiCount": 0
+  },
+  "items": [],
+  "buildingPermits": []
 }
