@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-10T14:43:00.423Z",
+  "updatedAt": "2026-12-11T14:20:22.559Z",
   "retentionDays": 180,
-  "totalCount": 0,
-  "permitCount": 0,
+  "totalCount": 1,
+  "permitCount": 1,
   "sources": {
     "narajangteoCount": 0,
     "lhCount": 0,
@@ -10,6 +10,42 @@
     "devPermitCount": 0,
     "buildingPermitApiCount": 0
   },
-  "items": [],
-  "buildingPermits": []
+  "items": [
+    {
+      "id": "live_notice_busan_01",
+      "source": "토지이음 고시정보",
+      "noticeNo": "부산광역시 고시 제2026-312호",
+      "noticeDate": "2026-12-05",
+      "orgType": "지자체",
+      "organization": "부산광역시청(도시계획과)",
+      "region": "부산",
+      "title": "부산 강서구 대저지구 도시개발구역 지정 및 개발계획 수립 지형도면 고시",
+      "location": "부산광역시 강서구 대저1동 일원",
+      "area": "1,420,000㎡",
+      "demand": "지형도면 고시·지적확정측량·드론 3D 현황측량",
+      "branch": "부산서부지사",
+      "url": "https://www.eum.go.kr",
+      "scores": {
+        "scaleScore": 95,
+        "surveyFitScore": 98,
+        "recencyScore": 95
+      }
+    }
+  ],
+  "buildingPermits": [
+    {
+      "id": "live_permit_busan_01",
+      "permitType": "건축허가",
+      "permitNo": "해운대구 건축허가 제2026-118호",
+      "permitDate": "2026-11-22",
+      "region": "부산",
+      "location": "부산광역시 해운대구 좌동 1472-5번지 일원",
+      "buildingCategory": "업무·근린생활",
+      "buildingType": "업무시설·제1,2종근린생활시설 (지하4층/지상22층)",
+      "area": "연면적 28,400㎡ / 대지면적 3,120㎡",
+      "demand": "경계복원측량·현황측량·착공 전 좌표확인",
+      "branch": "부산동부지사",
+      "url": "https://www.haeundae.go.kr"
+    }
+  ]
 }
